@@ -5,6 +5,38 @@ import chalk from '../source/index.js';
 
 chalk.level = 1;
 
+const forceColorLevels = [
+	['0', 0],
+	['1', 1],
+	['2', 2],
+	['3', 3],
+];
+
+for (const [forceColor, expectedLevel] of forceColorLevels) {
+	test(`respect FORCE_COLOR=${forceColor} without COLORTERM`, async t => {
+		const {stdout} = await execaNode(fileURLToPath(new URL('_supports-color-level.js', import.meta.url)), {
+			extendEnv: false,
+			env: {
+				FORCE_COLOR: forceColor,
+			},
+		});
+
+		t.is(Number(stdout), expectedLevel);
+	});
+
+	test(`respect FORCE_COLOR=${forceColor} with COLORTERM=truecolor`, async t => {
+		const {stdout} = await execaNode(fileURLToPath(new URL('_supports-color-level.js', import.meta.url)), {
+			extendEnv: false,
+			env: {
+				COLORTERM: 'truecolor',
+				FORCE_COLOR: forceColor,
+			},
+		});
+
+		t.is(Number(stdout), expectedLevel);
+	});
+}
+
 test('don\'t output colors when manually disabled', t => {
 	const oldLevel = chalk.level;
 	chalk.level = 0;
